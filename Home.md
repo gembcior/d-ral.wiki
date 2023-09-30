@@ -10,6 +10,11 @@ The main motivation for creating this project was to design a register access la
 
 ## Main functionality
 Main functionality is to generate a register access layer based on the device register description input for the C++ programming language.
+Currently, D-RAL only supports the SVD format as an input file with a description of the registers.
+[SVD](https://arm-software.github.io/CMSIS_5/SVD/html/index.html) is an ARM-created format that formalizes the description of the system inside microcontrollers based on Arm Cortex-M processors, specifically the memory mapped registers of peripherals.
+It is a widely used format by many companies.
+It is also possible to use your own register description format in D-RAL by writing an adapter that translates it to know for the D-RAL form. More about this on the wiki page.
+D-RAL generates a set of header files that you can simply copy and paste into your existing project.
 
 ### Example
 Let's take the STM32F411 microcontroller and its general-purpose timers as an example. We want to configure the TIM2 timer as a countdown timer. To do this, we need to set the direction bit in one of the timer's control registers.
@@ -31,11 +36,12 @@ Or we can use D-RAL:
 ```c++
 dral::stm32f411::tim2::cr1::dir::write(1);
 ```
+This is a brief example to demonstrate D-RAL's purpose. More information can be found on the Wiki page.
 
 ### Main benefits of using D-RAL:
 - Simple and clean syntax,
 - Less code,
-- No need to warry about shifting and masking,
+- No need to warry about bit shifting and masking,
 - No run-time overhead
 
 ## Installing
@@ -51,8 +57,13 @@ pip install dral
 Whichever method you use, you should have a `dral` command on your path.
 
 ## Usage
+D-RAL is a CLI tool that takes two positional arguments
+```
+dral SVD OUTPUT
+```
+- SVD - a path to external SVD file
+- OUTPUT - a path where D-RAL files will be generated.
 
-
-
-## Additions
-D-RAL generator is flexible enought to easy adopt it to generater register access layer for other programming languages or for other use cases.
+## Extra functionality
+The D-RAL generator is flexible enough to be easily adapted to generate register access layers for other programming languages or for other use cases.
+More about it on the Wiki page.
