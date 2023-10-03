@@ -38,7 +38,7 @@ dral::stm32f411::tim2::cr1::dir::write(1);
 ```
 This is a brief example to demonstrate D-RAL's purpose. More information can be found on the Wiki page.
 
-### Main benefits of using D-RAL:
+### Main benefits of using D-RAL
 - Simple and clean syntax,
 - Less code,
 - No need to warry about bit shifting and masking,
