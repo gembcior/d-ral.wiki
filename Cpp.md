@@ -1,4 +1,4 @@
-## Example
+# Example
 To better understand the D-RAL concept, let's go through an example.
 We will use a snippet from the SVD file for the STM32F411 microcontroller from STMicroelectronics.
 
@@ -196,17 +196,19 @@ public:
 #endif /* DRAL_STM32F411_TIM2_H */
 ```
 
-## Register Model
+# Register Model
 It is a common file that defines the common part of the generated code.
 It consists of the definition for the:
-- Register - template class that implements static read and write functions to access registers directly,
-- Field - template class that implements static read and write functions with proper bit manipulation to access a specific field in the register,
-- BitField - template class that models a bit field.
-Currently only 32-bit little-endian architecture is supported.
+- **Register** - template class that implements static read and write functions to access registers directly,
+- **Field** - template class that implements static read and write functions with proper bit manipulation to access a specific field in the register,
+- **BitField** - template class that models a bit field.
+
+Currently only `32-bit` `little-endian` architecture is supported.
+
 For reference, all common register model files are stored in the `model` directory in the D-RAL repository.
 
-## Use Cases
-### MCU
+# Use Cases
+## MCU
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/mcu_use_case_dark.svg">
@@ -250,7 +252,7 @@ cr1.dir = 1;
 dral::stm32f411::tim2::cr1::write(cr1);
 ```
 
-### Serial
+## Serial
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/serial_use_case_dark.svg">
@@ -258,7 +260,44 @@ dral::stm32f411::tim2::cr1::write(cr1);
   </picture>
 </p>
 
-## Run-Time Overhead
+Another use case is when we want to access external chip peripherals through serial interface.
+Serial interface can be e.g. SPI, I2C, UART.
+The diagram above shows this situation when we have an external chip connected to a microcontroller and we want to access the TIM2 peripheral.
+In this case you have to provide read and write functions for your serial interface.
+The D-RAL is only used to easily manipulate and store register values.
+
+To generate D-RAL files for this use case, you need to pass an additional option when invoking D-RAL.
+```
+dral -t serial stm32f411.svd .
+```
+
+In this case it is possible to:
+
+- Write multiple fields at once
+```C++
+dral::stm32f411::tim2::cr1::reg cr1 = { };
+cr1.dir = 1;
+cr1.cen = 1;
+cr1.ckd = 2;
+serialInterface.write(cr1);
+```
+- Read and store value on the stack
+```C++
+dral::stm32f411::tim2::cr1::reg cr1;
+cr1 = serialInterface.read();
+if (cr1.dir == 1) {
+  // Do something
+}
+```
+- Do read-modify-write:
+```C++
+dral::stm32f411::tim2::cr1::reg cr1;
+cr1 = serialInterface.read();
+cr1.dir = 1;
+serialInterface.write(cr1);
+```
+
+# Run-Time Overhead
 `pointer.cpp`
 ```C++
 #include <cstdint>
