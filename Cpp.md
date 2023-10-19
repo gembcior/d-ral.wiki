@@ -1,6 +1,6 @@
-## Introduction
 ## Example
-To better understand D-RAL concept lets go throught example. For this we will use cut out SVD file for STM32F411 microcontoller from STMicroelectronics company.
+To better understand the D-RAL concept, let's go through an example.
+We will use a snippet from the SVD file for the STM32F411 microcontroller from STMicroelectronics.
 
 `stm32f411.svd`
 ```
@@ -100,11 +100,11 @@ To better understand D-RAL concept lets go throught example. For this we will us
   </peripherals>
 </device>
 ```
-After running D-RAL using this SVD file
+If we run D-RAL with this SVD file
 ```
 dral stm32f411.svd .
 ```
-We get following directory structure
+We get the following directory structure
 ```
 📂 ./dralOutput
 ┗━━ 📂 cpp
@@ -112,8 +112,9 @@ We get following directory structure
     ┃   ┗━━ 📄 tim2.h (2.3 kB)
     ┗━━ 📄 register_model.h (5.7 kB)
 ```
-Content of the `register_model.h` file you can find on the separate Wiki page. Its a common file for all devices with the same content.
-And the content of the `tim2.h`
+The `register_model.h` file is a common file for all devices with the same content. More on this later.
+
+`tim2.h`
 ```C++
 /*
  * D-RAL - Device Register Access Layer
@@ -194,7 +195,33 @@ public:
 
 #endif /* DRAL_STM32F411_TIM2_H */
 ```
+
 ## Register Model
+It is a common file that defines the common part of the generated code.
+It consists of the definition for the:
+- Register - template class that implements static read and write functions to access registers directly,
+- Field - template class that implements static read and write functions with proper bit manipulation to access a specific field in the register,
+- BitField - template class that models a bit field.
+Currently only 32-bit little-endian architecture is supported.
+For reference, all common register model files are stored in the `model` directory in the D-RAL repository.
+
+## Use Cases
+### MCU
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/mcu_use_case_dark.svg">
+    <img alt="MCU Use Case Diagram" src="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/mcu_use_case.svg">
+  </picture>
+</p>
+
+### Serial
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/serial_use_case_dark.svg">
+    <img alt="Serial Use Case Diagram" src="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/serial_use_case.svg">
+  </picture>
+</p>
+
 ## Run-Time Overhead
 `pointer.cpp`
 ```C++
