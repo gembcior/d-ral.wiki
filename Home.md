@@ -17,6 +17,7 @@ It is also possible to use your own register description format in D-RAL by writ
 D-RAL generates a set of header files that you can simply copy and paste into your existing project.
 
 ### Example
+Let's take the STM32F411 microcontroller and its general-purpose timers as an example. We want to configure the TIM2 timer as a countdown timer. To do this, we need to set the direction bit in one of the timer's control registers.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/stm32f411_tim2_control_register_dark.svg">
