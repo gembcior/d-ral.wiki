@@ -214,6 +214,42 @@ For reference, all common register model files are stored in the `model` directo
   </picture>
 </p>
 
+The basic use case for the D-RAL is when we want to access internal peripheral registers.
+The diagram above shows this situation when we have a microcontroller and we want to access the TIM2 peripheral.
+There may be a scenario where we want to:
+
+- Access one of the register directly:
+```C++
+dral::stm32f411::tim2::cr1::write(0xA1B2);
+uint32_t cr1 = dral::stm32f411::tim2::cr1::read();
+```
+- Access one of the specific field:
+```C++
+dral::stm32f411::tim2::cr1::dir::write(1);
+uint32_t dir = dral::stm32f411::tim2::cr1::dir::read();
+```
+- Write multiple fields at once
+```C++
+dral::stm32f411::tim2::cr1::reg cr1 = { };
+cr1.dir = 1;
+cr1.cen = 1;
+cr1.ckd = 2;
+dral::stm32f411::tim2::cr1::write(cr1);
+```
+- Read and store value on the stack
+```C++
+dral::stm32f411::tim2::cr1::reg cr1 = { dral::stm32f411::tim2::cr1::read() };
+if (cr1.dir == 1) {
+  // Do something
+}
+```
+- Do read-modify-write:
+```C++
+dral::stm32f411::tim2::cr1::reg cr1 = { dral::stm32f411::tim2::cr1::read() };
+cr1.dir = 1;
+dral::stm32f411::tim2::cr1::write(cr1);
+```
+
 ### Serial
 <p align="center">
   <picture>
