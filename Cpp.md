@@ -284,7 +284,7 @@ In this case it is possible to:
 
 - Write multiple fields at once
 ```C++
-dral::stm32f411::tim2::cr1::reg cr1 = { };
+dral::stm32f411::tim2::cr1 cr1 = { };
 cr1.dir = 1;
 cr1.cen = 1;
 cr1.ckd = 2;
@@ -292,7 +292,7 @@ serialInterface.write(cr1);
 ```
 - Read and store value on the stack
 ```C++
-dral::stm32f411::tim2::cr1::reg cr1;
+dral::stm32f411::tim2::cr1 cr1;
 cr1 = serialInterface.read();
 if (cr1.dir == 1) {
   // Do something
@@ -300,7 +300,7 @@ if (cr1.dir == 1) {
 ```
 - Do read-modify-write:
 ```C++
-dral::stm32f411::tim2::cr1::reg cr1;
+dral::stm32f411::tim2::cr1 cr1;
 cr1 = serialInterface.read();
 cr1.dir = 1;
 serialInterface.write(cr1);
