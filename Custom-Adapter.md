@@ -20,6 +20,7 @@ device:
         - name: CR1
           description: control register 1
           offset: 0x0
+          size: 32
           fields:
             - name: CKD
               description: Clock division
@@ -59,71 +60,76 @@ Write custom adapter and override it in D-RAL:
 
 `my_dral.py`
 ```python
-from pathlib import Path
-from typing import Any, Dict, List
+from __future__ import annotations
 
-import dral
+from pathlib import Path
+from typing import Any
+
 import yaml
 
+import dral
 
-class MyAdapter(dral.adapter.BaseAdapter):
-    def __init__(self, input: Path):
-        self._input = input
 
-    def _get_fields(self, my_fields: List[Dict[str, Any]]) -> List[dral.Field]:
+class MyAdapter(dral.BaseAdapter):
+    def _get_fields(self, my_fields: list[dict[str, Any]]) -> list[dral.DralField]:
         fields_list = []
         for field in my_fields:
-            new_field = dral.Field(
+            new_field = dral.DralField(
                 name=field["name"],
                 description=field["description"],
+                access=dral.DralAccessType.ReadWrite,
+                value_type="uint32_t",
                 position=field["position"],
                 width=field["width"],
             )
             fields_list.append(new_field)
         return fields_list
 
-    def _get_registers(self, my_registers: List[Dict[str, Any]]) -> List[dral.Register]:
+    def _get_registers(self, my_registers: list[dict[str, Any]]) -> list[dral.DralRegister]:
         registers_list = []
         for register in my_registers:
-            new_register = dral.Register(
+            new_register = dral.DralRegister(
                 name=register["name"],
                 description=register["description"],
-                offset=register["offset"],
+                access=dral.DralAccessType.ReadWrite,
+                value_type="uint32_t",
+                address=register["offset"],
+                size=register["size"],
                 fields=self._get_fields(register["fields"]),
             )
             registers_list.append(new_register)
         return registers_list
 
-    def _get_peripherals(self, my_peripherals: List[Dict[str, Any]]) -> List[dral.Peripheral]:
+    def _get_peripherals(self, my_peripherals: list[dict[str, Any]]) -> list[dral.DralGroup]:
         peripherals_list = []
         for peripheral in my_peripherals:
-            new_peripheral = dral.Peripheral(
+            new_peripheral = dral.DralGroup(
                 name=peripheral["name"],
                 description=peripheral["description"],
                 address=peripheral["address"],
+                offset=0x0,
                 registers=self._get_registers(peripheral["registers"]),
             )
             peripherals_list.append(new_peripheral)
         return peripherals_list
 
-    def _my_format_to_dral(self, my_format_content: Dict[str, Any]) -> dral.Device:
+    def _my_format_to_dral(self, my_format_content: dict[str, Any]) -> dral.DralDevice:
         my_device = my_format_content["device"]
-        device = dral.Device(
+        device = dral.DralDevice(
             name=my_device["name"],
             description=my_device["description"],
-            peripherals=self._get_peripherals(my_device["peripherals"]),
+            groups=self._get_peripherals(my_device["peripherals"]),
         )
         return device
 
-    def convert(self) -> dral.Device:
-        with open(self._input, "r", encoding="UTF-8") as input_file:
-            my_format_content = yaml.load(input_file, Loader=yaml.FullLoader)
+    def convert(self, input_file: Path) -> dral.DralDevice:
+        with open(input_file, "r", encoding="UTF-8") as f:
+            my_format_content = yaml.load(f, Loader=yaml.FullLoader)
         return self._my_format_to_dral(my_format_content)
 
 
 def main():
-    dral.override_adapter(MyAdapter)
-    dral.cli()
+    dral.with_custom_adapter(MyAdapter)
 
 
 if __name__ == "__main__":
@@ -132,5 +138,5 @@ if __name__ == "__main__":
 
 Run your new D-RAL with custom adapter:
 ```
-python my_dral.py my_format.yaml .
+python my_dral.py my_format.yaml
 ```
