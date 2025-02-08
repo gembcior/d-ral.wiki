@@ -111,93 +111,92 @@ This snippet describes Control Register 1 (CR1) of the TIM2 peripheral. We will 
 ```
 If we run D-RAL with this SVD file
 ```
-dral stm32f411.svd .
+dral stm32f411.svd
 ```
 We get the following directory structure
 ```
 📂 ./dralOutput
 ┗━━ 📂 cpp
-    ┣━━ 📂 stm32f411
-    ┃   ┗━━ 📄 tim2.h (2.3 kB)
-    ┗━━ 📄 register_model.h (5.7 kB)
+    ┗━━ 📂 stm32f411
+        ┗━━ 📄 tim2.h
 ```
-The `register_model.h` file is a common file for all devices with the same content. More on this later.
 
 `tim2.h`
 ```C++
-/*
- * D-RAL - Device Register Access Layer
- * https://github.com/gembcior/d-ral
- *
- * MIT License
- *
- * Copyright (c) 2023 Gembcior
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- *
- * This is an auto generated file. Do not modify!
- */
-
 #ifndef DRAL_STM32F411_TIM2_H
 #define DRAL_STM32F411_TIM2_H
 
+#include "dral/access_type.h"
+#include "dral/field_model.h"
+#include "dral/group_address_policy.h"
+#include "dral/layer_offset_policy.h"
+#include "dral/mask_policy.h"
 #include "dral/register_model.h"
+#include "dral/register_value.h"
+
+#include <array>
+#include <cstdint>
+#include <tuple>
 
 namespace dral::stm32f411 {
 
-class tim2
+class Tim2Group final
 {
-public:
-  static constexpr uint32_t BaseAddress = 0x40000000;
-
 private:
-  template<uint32_t address>
-  class Cr1Reg : public RegisterModel<address>
-  {
-  public:
-    using ckd = FieldModel<address, 8, 2>;
-    using arpe = FieldModel<address, 7, 1>;
-    using cms = FieldModel<address, 5, 2>;
-    using dir = FieldModel<address, 4, 1>;
-    using opm = FieldModel<address, 3, 1>;
-    using urs = FieldModel<address, 2, 1>;
-    using udis = FieldModel<address, 1, 1>;
-    using cen = FieldModel<address, 0, 1>;
+  static constexpr uintptr_t BaseAddress{ 0x4000'0000 };
 
-  public:
-    union reg
-    {
-      uint32_t value;
-      BitFieldModel<8, 2> ckd;
-      BitFieldModel<7, 1> arpe;
-      BitFieldModel<5, 2> cms;
-      BitFieldModel<4, 1> dir;
-      BitFieldModel<3, 1> opm;
-      BitFieldModel<2, 1> urs;
-      BitFieldModel<1, 1> udis;
-      BitFieldModel<0, 1> cen;
-    };
+  template<std::uintptr_t Address>
+  using AddressPolicy = GroupAddressPolicy<BaseAddress + Address>;
+
+public:
+private:
+  enum class Cr1Fields
+  {
+    ckd,
+    arpe,
+    cms,
+    dir,
+    opm,
+    urs,
+    udis,
+    cen
   };
 
-public:
-  using cr1 = Cr1Reg<BaseAddress + 0x0000>;
+  using Cr1AllMasks = std::tuple<MaskPolicy<uint32_t, 8, 2>,
+                                 MaskPolicy<uint32_t, 7, 1>,
+                                 MaskPolicy<uint32_t, 5, 2>,
+                                 MaskPolicy<uint32_t, 4, 1>,
+                                 MaskPolicy<uint32_t, 3, 1>,
+                                 MaskPolicy<uint32_t, 2, 1>,
+                                 MaskPolicy<uint32_t, 1, 1>,
+                                 MaskPolicy<uint32_t, 0, 1>>;
 
+public:
+  /**
+   * REGISTER CR1
+   */
+  class Cr1Type : public RegisterValue<uint32_t, Cr1Fields, Cr1AllMasks>
+  {
+  public:
+    using RegisterValue<uint32_t, Cr1Fields, Cr1AllMasks>::RegisterValue;
+    using enum Cr1Fields;
+  };
+
+  class Cr1Register final : public RegisterModel<Cr1Type, AddressPolicy<0x0000'0000>, AccessType::ReadWrite>
+  {
+  public:
+    using reg = RegisterModel<Cr1Type, AddressPolicy<0x0000'0000>, AccessType::ReadWrite>;
+    using ckdField = FieldModel<reg, 8, 2>;
+    using arpeField = FieldModel<reg, 7, 1>;
+    using cmsField = FieldModel<reg, 5, 2>;
+    using dirField = FieldModel<reg, 4, 1>;
+    using opmField = FieldModel<reg, 3, 1>;
+    using ursField = FieldModel<reg, 2, 1>;
+    using udisField = FieldModel<reg, 1, 1>;
+    using cenField = FieldModel<reg, 0, 1>;
+
+    using AllFields = std::tuple<ckdField, arpeField, cmsField, dirField, opmField, ursField, udisField, cenField>;
+  };
 };
 
 }
@@ -206,22 +205,16 @@ public:
 ```
 
 # Register Model
-It is a common file that defines the common part of the generated code.
-It consists of the definition for the:
-- **Register** - template class that implements static read and write functions to access registers directly,
-- **Field** - template class that implements static read and write functions with proper bit manipulation to access a specific field in the register,
-- **BitField** - template class that models a bit field.
-
-Currently only `32-bit` `little-endian` architecture is supported.
-
-For reference, all common register model files are stored in the `model` directory in the D-RAL repository.
+To use the D-RAL generated files, you need to include the Register Model to your project.
+It is a set of common files that define the common part of the generated code.
+It is developed on the separate repository [d-ral-model-cpp](https://github.com/gembcior/d-ral-model-cpp).
 
 # Use Cases
-## MCU
+## Direct Access
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/mcu_use_case_dark.svg">
-    <img alt="MCU Use Case Diagram" src="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/mcu_use_case.svg">
+    <img alt="Direct Access Use Case Diagram" src="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/mcu_use_case.svg">
   </picture>
 </p>
 
@@ -231,41 +224,51 @@ There may be a scenario where we want to:
 
 - Access one of the register directly:
 ```C++
-dral::stm32f411::tim2::cr1::write(0xA1B2);
-uint32_t cr1 = dral::stm32f411::tim2::cr1::read();
+using namespace dral::stm32f411;
+
+Tim2Group::Cr1Register::write(0xA1B2);
+auto cr1 = Tim2Group::Cr1Register::read();
 ```
 - Access one of the specific field:
 ```C++
-dral::stm32f411::tim2::cr1::dir::write(1);
-uint32_t dir = dral::stm32f411::tim2::cr1::dir::read();
+using namespace dral::stm32f411;
+
+Tim2Group::Cr1Register::dirField::write(1);
+uint32_t dir = Tim2Group::Cr1Register::dirField::read();
 ```
 - Write multiple fields at once
 ```C++
-dral::stm32f411::tim2::cr1::reg cr1 = { };
-cr1.dir = 1;
-cr1.cen = 1;
-cr1.ckd = 2;
-dral::stm32f411::tim2::cr1::write(cr1);
+using namespace dral::stm32f411;
+
+auto cr1 = Tim2Group::Cr1Register::ValueType{};
+cr1.set<cr1.dir> = 1;
+cr1.set<cr1.cen> = 1;
+cr1.set<cr1.ckd> = 2;
+Tim2Group::Cr1Register::write(cr1);
 ```
-- Read and store value on the stack
+- Read and use value from the stack
 ```C++
-dral::stm32f411::tim2::cr1::reg cr1 = { dral::stm32f411::tim2::cr1::read() };
-if (cr1.dir == 1) {
+using namespace dral::stm32f411;
+
+auto cr1 = Tim2Group::Cr1Register::read()
+if (cr1.get<cr1.dir> == 1) {
   // Do something
 }
 ```
 - Do read-modify-write:
 ```C++
-dral::stm32f411::tim2::cr1::reg cr1 = { dral::stm32f411::tim2::cr1::read() };
-cr1.dir = 1;
-dral::stm32f411::tim2::cr1::write(cr1);
+using namespace dral::stm32f411;
+
+auto cr1 = Tim2Group::Cr1Register::read()
+cr1.set<cr1.dir> = 1;
+Tim2Group::Cr1Register::write(cr1);
 ```
 
-## Serial
+## Indirect Access
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/serial_use_case_dark.svg">
-    <img alt="Serial Use Case Diagram" src="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/serial_use_case.svg">
+    <img alt="Indirect Access Use Case Diagram" src="https://raw.githubusercontent.com/gembcior/d-ral/main/doc/serial_use_case.svg">
   </picture>
 </p>
 
@@ -275,35 +278,41 @@ The diagram above shows this situation when we have an external chip connected t
 In this case you have to provide read and write functions for your serial interface.
 The D-RAL is only used to easily manipulate and store register values.
 
-To generate D-RAL files for this use case, you need to pass an additional option when invoking D-RAL.
+To generate D-RAL files for this use case, you need to pass an additional option when invoking D-RAL `-t, --access-type [direct|indirect]`.
 ```
-dral -t serial stm32f411.svd .
+$ dral -t indirect <input.svd>
 ```
 
 In this case it is possible to:
 
 - Write multiple fields at once
 ```C++
-dral::stm32f411::tim2::cr1 cr1 = { };
-cr1.dir = 1;
-cr1.cen = 1;
-cr1.ckd = 2;
-serialInterface.write(cr1);
+using namespace dral::stm32f411;
+
+auto cr1 = Tim2Group::Cr1Register{};
+cr1.set<cr1.dir> = 1;
+cr1.set<cr1.cen> = 1;
+cr1.set<cr1.ckd> = 2;
+serialInterface.write(cr1.getAddress(), cr1.value());
 ```
 - Read and store value on the stack
 ```C++
-dral::stm32f411::tim2::cr1 cr1;
-cr1 = serialInterface.read();
-if (cr1.dir == 1) {
+using namespace dral::stm32f411;
+
+auto cr1 = Tim2Group::Cr1Register{};
+cr1 = serialInterface.read(cr1.getAddress());
+if (cr1.get<cr1.dir> == 1) {
   // Do something
 }
 ```
 - Do read-modify-write:
 ```C++
-dral::stm32f411::tim2::cr1 cr1;
-cr1 = serialInterface.read();
-cr1.dir = 1;
-serialInterface.write(cr1);
+using namespace dral::stm32f411;
+
+auto cr1 = Tim2Group::Cr1Register{};
+cr1 = serialInterface.read(cr1.getAddress());
+cr1.set<cr1.dir> = 1;
+serialInterface.write(cr1.getAddress(), cr1.value());
 ```
 
 # Run-Time Overhead
@@ -353,7 +362,8 @@ Let's repeat the same procedure for the D-RAL:
 
 int main()
 {
-  dral::stm32f411::tim2::cr1::dir::write(1);
+  using namespace dral::stm32f411;
+  Tim2Group::Cr1Register::dirField::write(1);
 
   return 0;
 }
