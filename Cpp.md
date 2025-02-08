@@ -295,7 +295,7 @@ cr1.set<cr1.cen> = 1;
 cr1.set<cr1.ckd> = 2;
 serialInterface.write(cr1.getAddress(), cr1.value());
 ```
-- Read and store value on the stack
+- Read and use value from the stack
 ```C++
 using namespace dral::stm32f411;
 
@@ -387,4 +387,4 @@ Output from the objdump:
 
 As you can see, the assembler code is identical.
 
-> Toolchain used to compile examples: ARM Toolchain for AArch32 bare-metal target release 12.2.Rel1
+> Toolchain used to compile examples: ARM Toolchain for AArch32 bare-metal target release 13.2.Rel1
